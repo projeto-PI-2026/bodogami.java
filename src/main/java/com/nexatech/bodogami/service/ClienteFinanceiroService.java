@@ -83,7 +83,7 @@ public class ClienteFinanceiroService {
         return repository.listarHistorico(idCliente);
     }
 
-    
+
     public boolean clienteInadimplente(Integer idCliente) {
         validarCliente(idCliente);
         List<Multa> multas = repository.listarMultasPendentes(idCliente);

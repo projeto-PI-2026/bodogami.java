@@ -1,4 +1,4 @@
-package com.nexatech.bodogami.model;
+package com.nexatech.bodogami.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
