@@ -27,6 +27,12 @@ public class ContextoAutenticacao {
     }
 
     public LoginResultadoDto autenticar(PerfilAcesso perfil, LoginRequestDto dto) {
+        if (perfil == null) {
+            throw new EstrategiaNaoEncontradaException(
+                    "Perfil de acesso não informado"
+            );
+        }
+
         AutenticacaoStrategy estrategia = estrategias.get(perfil);
 
         if (estrategia == null) {
