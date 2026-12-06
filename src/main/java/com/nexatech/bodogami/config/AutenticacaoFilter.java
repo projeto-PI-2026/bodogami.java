@@ -45,8 +45,10 @@ public class AutenticacaoFilter extends OncePerRequestFilter {
 
             String email = claims.getSubject();
             String tipo = claims.get("tipo", String.class);
+            Integer id = claims.get("id", Integer.class);
 
-            if (email == null || (!"CLIENTE".equals(tipo) && !"USUARIO".equals(tipo))) {
+            if (email == null || id == null || id <= 0
+                    || (!"CLIENTE".equals(tipo) && !"USUARIO".equals(tipo))) {
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
@@ -61,6 +63,8 @@ public class AutenticacaoFilter extends OncePerRequestFilter {
                                     new SimpleGrantedAuthority(permissao)
                             )
                     );
+
+            autenticacao.setDetails(id);
 
             SecurityContextHolder.getContext()
                     .setAuthentication(autenticacao);

@@ -23,53 +23,25 @@ public class QuitacaoRequestDto {
     private BigDecimal valor;
 
     @NotBlank
-    @Pattern(regexp = "PIX|CARTAO|DINHEIRO")
+    @Pattern(regexp = "PIX|DINHEIRO|DEBITO|CREDITO")
     private String formaPagamento;
+
+    @NotBlank
+    @Pattern(regexp = "PARCIAL|TOTAL")
+    private String modalidade;
 
     @NotBlank
     @Size(max = 20)
     private String numeroComprovante;
 
-    @NotNull
-    private Integer idUsuario;
-
-    public List<Integer> getIdsMultas() {
-        return idsMultas;
-    }
-
-    public void setIdsMultas(List<Integer> idsMultas) {
-        this.idsMultas = idsMultas;
-    }
-
-    public BigDecimal getValor() {
-        return valor;
-    }
-
-    public void setValor(BigDecimal valor) {
-        this.valor = valor;
-    }
-
-    public String getFormaPagamento() {
-        return formaPagamento;
-    }
-
-    public void setFormaPagamento(String formaPagamento) {
-        this.formaPagamento = formaPagamento;
-    }
-
-    public String getNumeroComprovante() {
-        return numeroComprovante;
-    }
-
-    public void setNumeroComprovante(String numeroComprovante) {
-        this.numeroComprovante = numeroComprovante;
-    }
-
-    public Integer getIdUsuario() {
-        return idUsuario;
-    }
-
-    public void setIdUsuario(Integer idUsuario) {
-        this.idUsuario = idUsuario;
-    }
+    public List<Integer> getIdsMultas() { return idsMultas; }
+    public void setIdsMultas(List<Integer> idsMultas) { this.idsMultas = idsMultas; }
+    public BigDecimal getValor() { return valor; }
+    public void setValor(BigDecimal valor) { this.valor = valor; }
+    public String getFormaPagamento() { return formaPagamento; }
+    public void setFormaPagamento(String formaPagamento) { this.formaPagamento = formaPagamento; }
+    public String getModalidade() { return modalidade; }
+    public void setModalidade(String modalidade) { this.modalidade = modalidade; }
+    public String getNumeroComprovante() { return numeroComprovante; }
+    public void setNumeroComprovante(String numeroComprovante) { this.numeroComprovante = numeroComprovante; }
 }
