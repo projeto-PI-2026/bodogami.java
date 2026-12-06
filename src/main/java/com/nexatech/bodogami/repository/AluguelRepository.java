@@ -14,6 +14,10 @@ public interface AluguelRepository extends JpaRepository<Aluguel, Integer> {
 
     List<Aluguel> findByClienteId(Integer clienteId);
 
+    List<Aluguel> findByCliente_IdOrderByDataRetiradaDescIdDesc(Integer idCliente);
+
+    long countByCliente_Id(Integer idCliente);
+
     List<Aluguel> findByClienteIdAndStatus(Integer clienteId, StatusAluguel status);
 
     List<Aluguel> findByStatus(StatusAluguel status);

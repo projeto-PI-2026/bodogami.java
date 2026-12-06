@@ -14,6 +14,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -24,8 +25,8 @@ public class Pagamento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "pedido_id", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "pedido_id")
     private Pedido pedido;
 
     @ManyToOne
@@ -45,6 +46,29 @@ public class Pagamento {
 
     @Column(nullable = false)
     private LocalDateTime data;
+
+    @Column(name = "id_cliente")
+    private Integer idCliente;
+
+    @Column(name = "id_usuario")
+    private Integer idUsuario;
+
+    @Column(name = "id_assinatura")
+    private Integer idAssinatura;
+
+    @Column(name = "numero_comprovante", length = 20, unique = true)
+    private String numeroComprovante;
+
+    @Column(length = 12)
+    private String tipo;
+
+    private LocalDate competencia;
+
+    @Column(name = "forma_pagamento", length = 10)
+    private String formaPagamento;
+
+    @Column(name = "data_pagamento")
+    private LocalDateTime dataPagamento;
 
     public Integer getId() {
         return id;
@@ -93,6 +117,23 @@ public class Pagamento {
     public void setValor(BigDecimal valor) {
         this.valor = valor;
     }
+
+    public Integer getIdCliente() { return idCliente; }
+    public void setIdCliente(Integer idCliente) { this.idCliente = idCliente; }
+    public Integer getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(Integer idUsuario) { this.idUsuario = idUsuario; }
+    public Integer getIdAssinatura() { return idAssinatura; }
+    public void setIdAssinatura(Integer idAssinatura) { this.idAssinatura = idAssinatura; }
+    public String getNumeroComprovante() { return numeroComprovante; }
+    public void setNumeroComprovante(String numeroComprovante) { this.numeroComprovante = numeroComprovante; }
+    public String getTipo() { return tipo; }
+    public void setTipo(String tipo) { this.tipo = tipo; }
+    public LocalDate getCompetencia() { return competencia; }
+    public void setCompetencia(LocalDate competencia) { this.competencia = competencia; }
+    public String getFormaPagamento() { return formaPagamento; }
+    public void setFormaPagamento(String formaPagamento) { this.formaPagamento = formaPagamento; }
+    public LocalDateTime getDataPagamento() { return dataPagamento; }
+    public void setDataPagamento(LocalDateTime dataPagamento) { this.dataPagamento = dataPagamento; }
 
     public LocalDateTime getData() {
         return data;
