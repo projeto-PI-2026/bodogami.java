@@ -1,0 +1,118 @@
+name: Validar fluxo de branches
+
+# Fluxo oficial do projeto:
+#
+#   feat/*  ->  homologacao  ->  main
+#
+# Regras aplicadas nos Pull Requests:
+#   - PR para "main"        só pode vir de "homologacao"
+#   - PR para "homologacao" só pode vir de branches "feat/*" (ou "fix/*")
+#
+# Observação: para BLOQUEAR merges/direto pushes de verdade, marque este
+# workflow como "required status check" nas regras de proteção da branch
+# (Settings > Branches / Rulesets). O Actions sozinho apenas sinaliza.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+env:
+  # Prefixos aceitos ao abrir PR para "homologacao" (separados por espaço).
+  # Acrescente outros tipos aqui se necessário (ex.: "feat/ fix/ test/").
+  PREFIXOS_HOMOLOGACAO: "feat/ fix/"
+
+jobs:
+  fluxo:
+    name: Fluxo feat → homologacao → main
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir origem e destino do PR
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          echo "PR: '${HEAD}' -> '${BASE}'"
+
+          # Default local; em CI vem do env do workflow (pode ser sobrescrito).
+          PREFIXOS_HOMOLOGACAO="${PREFIXOS_HOMOLOGACAO:-feat/ fix/}"
+
+          falhar() {
+            echo "::error title=Fluxo de branches inválido::$1"
+            exit 1
+          }
+
+          if [ "${BASE}" = "main" ]; then
+            if [ "${HEAD}" != "homologacao" ]; then
+              falhar "PRs para 'main' só podem vir de 'homologacao' (recebido: '${HEAD}'). Fluxo: feat/* -> homologacao -> main."
+            fi
+            echo "OK: 'homologacao' -> 'main'."
+            exit 0
+          fi
+
+          if [ "${BASE}" = "homologacao" ]; then
+            for prefixo in ${PREFIXOS_HOMOLOGACAO}; do
+              case "${HEAD}" in
+                "${prefixo}"*)
+                  echo "OK: '${HEAD}' -> 'homologacao'."
+                  exit 0
+                  ;;
+              esac
+            done
+            falhar "PRs para 'homologacao' só podem vir de branches 'feat/*' (recebido: '${HEAD}'). Fluxo: feat/* -> homologacao -> main."
+          fi
+
+          echo "Destino '${BASE}' não é protegido; nenhuma regra a aplicar."
+
+  commits:
+    name: Mensagens de commit (Conventional Commits)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validar mensagens dos commits do PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          # <tipo>(<escopo>): <descrição>
+          PADRAO='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([A-Za-z0-9 ._/-]+\))?!?: .{3,}'
+
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "${BASE_SHA}" || true
+          fi
+
+          falhou=0
+          while IFS= read -r sha; do
+            [ -z "$sha" ] && continue
+            mensagem="$(git log -1 --format=%s "$sha")"
+
+            # Merges são ignorados (a regra vale para commits de trabalho).
+            case "$mensagem" in
+              Merge\ *|"Merge pull request"*|"Merge branch"*) continue ;;
+            esac
+
+            if ! printf '%s\n' "$mensagem" | grep -qE "$PADRAO"; then
+              echo "::error title=Mensagem de commit inválida::$sha: $mensagem"
+              falhou=1
+            fi
+          done < <(git rev-list --no-merges "${BASE_SHA}..${HEAD_SHA}")
+
+          if [ "$falhou" -ne 0 ]; then
+            echo ""
+            echo "Padrão esperado: <tipo>(<escopo>): <descrição>"
+            echo "Tipos aceitos: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert"
+            echo "Exemplo: feat(KAN-123): implementa devolução de pedidos"
+            exit 1
+          fi
+
+          echo "Todas as mensagens de commit seguem o padrão."
