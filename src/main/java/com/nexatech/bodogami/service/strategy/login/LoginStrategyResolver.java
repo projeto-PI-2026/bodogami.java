@@ -23,6 +23,12 @@ public class LoginStrategyResolver {
     }
 
     public LoginStrategy resolver(TipoConta tipoConta) {
+        if (tipoConta == null) {
+            throw new EstrategiaNaoEncontradaException(
+                    "Tipo de conta não informado"
+            );
+        }
+
         LoginStrategy estrategia = estrategias.get(tipoConta);
 
         if (estrategia == null) {
