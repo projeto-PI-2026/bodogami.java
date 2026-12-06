@@ -13,9 +13,9 @@ CREATE TABLE cliente (
     logradouro varchar(200),
     bairro varchar(80),
     cidade varchar(80),
-    termo_aceito_em date, -- nao existe dateime no h2, tive q colocar date --
+    termo_aceito_em TIMESTAMP,
     token_recuperacao varchar(100),
-    token_expira_em date
+    token_expira_em TIMESTAMP
 );
 
 create table usuario (
@@ -24,7 +24,7 @@ create table usuario (
     email varchar(120),
     senha varchar(255),
     cargo varchar(20),
-    ativo int -- nao existe tinyint no h2, tive q colocar int  --
+    ativo BOOLEAN
 );
 
 
@@ -165,16 +165,28 @@ CREATE TABLE checklist_retirada (
 
 CREATE TABLE pagamento (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    pedido_id INT NOT NULL,
+    pedido_id INT,
     aluguel_id INT,
     forma VARCHAR(20) NOT NULL,
     status VARCHAR(20) NOT NULL,
     valor DECIMAL(10,2) NOT NULL,
     data TIMESTAMP NOT NULL,
+    id_cliente INT,
+    id_usuario INT,
+    id_assinatura INT,
+    numero_comprovante VARCHAR(20) UNIQUE,
+    tipo VARCHAR(12),
+    competencia DATE,
+    forma_pagamento VARCHAR(10),
+    data_pagamento TIMESTAMP,
     CONSTRAINT fk_pagamento_pedido FOREIGN KEY (pedido_id)
         REFERENCES pedido (id),
     CONSTRAINT fk_pagamento_aluguel FOREIGN KEY (aluguel_id)
-        REFERENCES aluguel (id)
+        REFERENCES aluguel (id),
+    CONSTRAINT fk_pagamento_cliente FOREIGN KEY (id_cliente)
+        REFERENCES cliente (id_cliente),
+    CONSTRAINT fk_pagamento_usuario FOREIGN KEY (id_usuario)
+        REFERENCES usuario (id_usuario)
 );
 
 CREATE TABLE devolucao (
@@ -187,3 +199,57 @@ CREATE TABLE devolucao (
     CONSTRAINT fk_devolucao_aluguel FOREIGN KEY (aluguel_id)
         REFERENCES aluguel (id)
 );
+
+
+-- Tabelas financeiras da regra de negócio presentes no DER Bodogami.
+-- O campo multa.valor representa o saldo atualmente em aberto.
+CREATE TABLE plano_assinatura (
+    id_plano INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(30) NOT NULL,
+    limite_jogos INT NOT NULL,
+    valor_mensal DECIMAL(10,2) NOT NULL,
+    ativo BOOLEAN NOT NULL
+);
+
+CREATE TABLE assinatura (
+    id_assinatura INT AUTO_INCREMENT PRIMARY KEY,
+    id_cliente INT NOT NULL,
+    id_plano INT NOT NULL,
+    data_inicio DATE NOT NULL,
+    data_cancelamento DATE,
+    dia_vencimento INT NOT NULL,
+    status VARCHAR(10) NOT NULL,
+    CONSTRAINT fk_assinatura_cliente FOREIGN KEY (id_cliente)
+        REFERENCES cliente (id_cliente),
+    CONSTRAINT fk_assinatura_plano FOREIGN KEY (id_plano)
+        REFERENCES plano_assinatura (id_plano)
+);
+
+CREATE TABLE multa (
+    id_multa INT AUTO_INCREMENT PRIMARY KEY,
+    id_aluguel INT NOT NULL,
+    id_aluguel_item INT,
+    id_pagamento INT,
+    tipo VARCHAR(10) NOT NULL,
+    descricao VARCHAR(200),
+    valor DECIMAL(10,2) NOT NULL,
+    data_vencimento DATE NOT NULL,
+    status VARCHAR(10) NOT NULL,
+    CONSTRAINT fk_multa_aluguel FOREIGN KEY (id_aluguel)
+        REFERENCES aluguel (id),
+    CONSTRAINT fk_multa_item FOREIGN KEY (id_aluguel_item)
+        REFERENCES item_aluguel (id),
+    CONSTRAINT fk_multa_pagamento FOREIGN KEY (id_pagamento)
+        REFERENCES pagamento (id)
+);
+
+-- Nome utilizado no DER; a aplicação legada mantém item_aluguel como tabela JPA.
+CREATE VIEW aluguel_item AS
+SELECT id AS id_aluguel_item,
+       aluguel_id AS id_aluguel,
+       exemplar_id AS id_exemplar,
+       estado_saida,
+       estado_retorno
+FROM item_aluguel;
+
+ALTER TABLE pagamento ADD CONSTRAINT fk_pagamento_assinatura FOREIGN KEY (id_assinatura) REFERENCES assinatura (id_assinatura);

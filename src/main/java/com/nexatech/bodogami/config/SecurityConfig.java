@@ -112,7 +112,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/alugueis/atrasados").hasRole("USUARIO")
                         .requestMatchers("/alugueis/**").hasAnyRole("CLIENTE", "USUARIO")
 
-                        // rotas exclusivas de cada tipo de conta
+                        // gerenciamento financeiro de clientes: somente funcionário autenticado
+                        .requestMatchers(HttpMethod.GET, "/clientes/inadimplentes").hasRole("USUARIO")
+                        .requestMatchers(HttpMethod.GET,
+                                "/clientes/*/pendencias",
+                                "/clientes/*/alugueis",
+                                "/clientes/*/historico").hasRole("USUARIO")
+                        .requestMatchers(HttpMethod.POST, "/clientes/*/quitar-pendencia").hasRole("USUARIO")
+
+                        // consulta da própria inadimplência continua disponível ao cliente e à equipe
                         .requestMatchers(HttpMethod.GET, "/clientes/*/inadimplencia")
                         .hasAnyRole("CLIENTE", "USUARIO")
                         .requestMatchers("/clientes/**").hasRole("CLIENTE")
